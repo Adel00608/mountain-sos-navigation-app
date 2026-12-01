@@ -31,4 +31,31 @@
 - [DFD Level 1: SOS көмек сигналын жіберу процесі](docs/analysis/dfd-level1.png)
 - [ERD: Деректер қорының логикалық моделі (3NF)](docs/database/erd.png)
 - [SQL Schema: PostgreSQL кестелері мен сұраныстары](docs/database/schema.sql)
-- [SQL Query Results: Сұраныстар нәтижесі](docs/database/query-results.png)
+- [SQL Query Results: Сұраныстар нәтижесі](docs/database/query-results.png.png)
+
+
+## Интерфейс (14-апта)
+
+[Навигация PNG](docs/ui/navigation.png) · [Draw.io](docs/ui/navigation.drawio) · [Бағалау](docs/ui/evaluation.md)
+
+| Экран | Талап | Кесте және бағандар |
+|---|---|---|
+| [Басты бет](docs/ui/screens/01-home.png) | Т1–Т3 | users.full_name, role; waypoints.latitude, longitude, elevation_m (демо GPS) |
+| [Карта](docs/ui/screens/02-map.png) | Т1, Т2 | routes.route_name, difficulty, distance_km; user_routes.user_id, route_id; waypoints.point_name, latitude, longitude, elevation_m |
+| [SOS формасы](docs/ui/screens/03-sos.png) | Т3, Т4 | sos_alerts.user_id, latitude, longitude, battery_level, channel, status, created_at |
+| [Байланыс жоқ](docs/ui/screens/04-error.png) | Т4, Т5 | sos_alerts.channel, status |
+| [Мәртебе](docs/ui/screens/05-status.png) | Т6 | sos_alerts.alert_id, latitude, longitude, battery_level, channel, status; rescue_responses.action_note |
+| [Оператор](docs/ui/screens/06-operator.png) | Т7 | sos_alerts.alert_id, user_id, latitude, longitude, battery_level, channel, status; users.full_name |
+| [Басқару](docs/ui/screens/07-manage.png) | Т7 | sos_alerts.status; rescue_responses.alert_id, operator_id, action_note, responded_at |
+
+[Өрістерді тексеру күйі](docs/ui/screens/03-sos-validation.png): ендік бос болса GPS қайта алу; бойлық сан болмаса сандық мән енгізу. Бұл бөлек экран емес, SOS формасының күйі.
+
+| Түс | Мәртебе / қызмет |
+|---|---|
+| #2563EB | sent, навигация |
+| #CA8A04 | queued_sms, ескерту |
+| #16A34A | acknowledged |
+| #334155 | resolved, мәтін, SOS батырмасы |
+| #FFFFFF | фон |
+
+SOS формасы Sequence сценарийін орындайды: GPS алу → серверге жіберу → OK немесе SMS кезегі → мәртебе. alert_id автоматты SERIAL; created_at автоматты DEFAULT; user_id ағымдағы пайдаланушыдан; battery_level 0–100; channel және status CHECK мәндерінен алынады. Оператор response_id автоматты, responded_at DEFAULT. Бағыт пен нақты уақыттағы GPS — құрылғыдан алынатын дерек, SQL-ге жаңа баған қосылмайды. Карта схемалық макет, демо координаттар INSERT-тен алынған. Оператор режимі тек operator рөліне арналған; макетте рөлдер арасындағы демонстрациялық өту көрсетілген.
